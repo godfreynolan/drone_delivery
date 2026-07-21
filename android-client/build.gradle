@@ -1,0 +1,38 @@
+
+buildscript {
+    repositories {
+        google()
+        jcenter()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.10.0'
+        // Kotlin: the ported detection/overlay code (MultiBoxTracker, OverlayView, ImageUtils,
+        // BorderedText) is Kotlin, vendored unchanged. 2.1.0 matches the source sample and is
+        // compatible with AGP 8.10 / Gradle 8.14.
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' } // usb-serial-for-android
+        maven {
+            url 'https://api.mapbox.com/downloads/v2/releases/maven'
+            authentication {
+                basic(BasicAuthentication)
+            }
+            credentials {
+                username = "mapbox"
+                password = project.properties["mapbox_access_token"]
+            }
+        }
+        jcenter()
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}

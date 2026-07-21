@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Two separate, unencrypted LAN links need cleartext, which Android 9+ (API 28)
+  blocks by default:
+
+    1. Flight control: plaintext gRPC (HTTP/2 cleartext) to the mavsdk_server
+       (delivery.local / configurable IP), see MavsdkConnection.
+    2. Video: RTSP (cleartext control channel) to the SIYI A8 Mini camera at
+       192.168.144.25, reached over the Microhard pMDDL2450 radio link. The
+       whole 192.168.144.x subnet (camera + radios) is fixed and known.
+
+  The network security config format does NOT support CIDR/subnet rules - only
+  explicit domains/IPs. The broad base-config below already permits cleartext to
+  any LAN host (including the rest of 192.168.144.x); the domain-config entries
+  call out the fixed endpoints explicitly for documentation and easy editing if
+  the subnet ever changes.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Flight control: mavsdk_server. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">delivery.local</domain>
+    </domain-config>
+
+    <!-- Video: A8 Mini camera on the fixed 192.168.144.x radio subnet. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.144.25</domain>
+    </domain-config>
+</network-security-config>

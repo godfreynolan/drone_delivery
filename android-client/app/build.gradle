@@ -1,0 +1,105 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+configurations {
+    checkstyleClasspath
+}
+
+android {
+    namespace "io.mavsdk.androidclient"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    androidResources {
+        // TFLite models must be stored uncompressed so Yolo11Classifier's assets.openFd() /
+        // memory-map (Utils.loadModelFile) succeeds. AGP already defaults .tflite to noCompress;
+        // set it explicitly so a future AGP change can't silently break model loading.
+        noCompress += 'tflite'
+    }
+
+    defaultConfig {
+        applicationId "io.mavsdk.androidclient"
+        minSdkVersion 21
+        compileSdk 35
+        targetSdkVersion 35
+        versionCode 2
+        versionName "1.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        resValue "string", "mapbox_access_token", project.property("mapbox_access_token")
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+tasks.register('checkstyle', Checkstyle) {
+    configFile = rootProject.file("config/checkstyle/checkstyle.xml")
+    source 'src'
+    include '**/*.java'
+    exclude '**/gen/**'
+    // Vendored detection code (TFLite classifier, tracker, overlay, helpers) is transferred
+    // unchanged from its upstream sample and is not Google-style; keep it out of our lint gate.
+    // Our own integration code (the rest of io.mavsdk.androidclient.*) is still checked.
+    exclude '**/io/mavsdk/androidclient/detection/**'
+
+    classpath = project.files()
+    checkstyleClasspath = project.configurations.checkstyleClasspath
+
+    maxWarnings 0
+
+    reports {
+        xml.destination new File("$project.buildDir/reports/checkstyle/checkstyle_report.xml")
+
+        html.destination new File("$project.buildDir/reports/checkstyle/checkstyle_report.html")
+    }
+}
+
+build.dependsOn 'checkstyle'
+
+dependencies {
+    checkstyleClasspath 'com.puppycrawl.tools:checkstyle:8.17'
+
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
+    implementation 'com.github.tony19:logback-android:3.0.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.mapbox.mapboxsdk:mapbox-android-sdk:9.2.1'
+    implementation 'com.mapbox.mapboxsdk:mapbox-android-plugin-annotation-v9:0.9.0'
+    implementation 'io.mavsdk:mavsdk:2.1.0'
+    // On-device mavsdk_server + USB serial transport: the tablet runs the server itself and
+    // bridges USB<->UDP to the Holybro SiK radio (see MavsdkConnection / UsbUdpBridge).
+    implementation 'io.mavsdk:mavsdk-server:2.1.6'
+    implementation 'com.github.mik3y:usb-serial-for-android:3.7.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+
+    // On-device YOLO11-seg inference for the camera detection overlay (ported from the original
+    // sample). 2.14.0 matches the version that sample ran the same model.tflite on.
+    implementation 'org.tensorflow:tensorflow-lite:2.14.0'
+    implementation 'org.tensorflow:tensorflow-lite-gpu:2.14.0'
+    implementation 'org.tensorflow:tensorflow-lite-gpu-api:2.14.0'
+
+    // Live camera feed (A8 Mini RTSP over the Microhard video radio link).
+    // 1.8.x is the floor: media3 < 1.8.0 has no H.265 RTP Aggregation-Packet (AP) handling,
+    // which this camera emits, causing block/colour decode corruption. Fixed by
+    // RtpH265Reader.processAggregationPacket() added in 1.8.0. 1.8.1 stays a drop-in
+    // (minCompileSdk 35 / minSdk 21); 1.10.x would force compileSdk 36 / minSdk 23.
+    implementation 'androidx.media3:media3-exoplayer:1.8.1'
+    implementation 'androidx.media3:media3-exoplayer-rtsp:1.8.1'
+    implementation 'androidx.media3:media3-ui:1.8.1'
+
+    testImplementation 'junit:junit:4.13.2'
+
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+}

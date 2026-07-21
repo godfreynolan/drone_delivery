@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">MAVSDK Android Client</string>
+
+    <string name="kill">Kill</string>
+    <string name="return_home">Return</string>
+    <string name="land">Land</string>
+    <string name="takeoff">Takeoff</string>
+
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="settings">Serial settings</string>
+
+    <string name="backend_settings_title">USB serial radio</string>
+    <string name="backend_baud_label">Baud rate</string>
+    <string name="backend_baud_hint">57600</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="telemetry_placeholder">Drone: disconnected</string>
+    <string name="telemetry_disconnected">Drone: disconnected</string>
+    <string name="telemetry_connected">Drone: connected</string>
+    <string name="telemetry_position">lat %1$.7f   lon %2$.7f   alt %3$.1f m (AGL)</string>
+    <string name="telemetry_no_position">lat --   lon --   alt -- m (AGL)</string>
+    <string name="telemetry_two_lines">%1$s\n%2$s</string>
+
+    <string name="camera">Camera</string>
+    <string name="camera_title">Camera feed</string>
+
+    <string name="gimbal">Gimbal</string>
+    <string name="gimbal_title">Gimbal control</string>
+    <string name="gimbal_pitch_label">Pitch</string>
+    <string name="gimbal_yaw_label">Yaw</string>
+    <string name="gimbal_pitch_value">Pitch: %1$+d°</string>
+    <string name="gimbal_yaw_value">Yaw: %1$+d°</string>
+    <string name="gimbal_not_connected">Gimbal not connected</string>
+    <string name="gimbal_acquiring">Acquiring gimbal control…</string>
+    <string name="gimbal_ready">Gimbal ready</string>
+    <string name="gimbal_control_failed">Could not take gimbal control</string>
+    <string name="gimbal_command_failed">Gimbal command rejected</string>
+    <string name="gimbal_hint">Pitch 0° = horizon, negative = looking down. Yaw 0° = pointing forward (yaw-follow mode).</string>
+    <!-- Fixed camera endpoint on the 192.168.144.x radio subnet; not user-configurable,
+         but kept here (not buried in code) so it is easy to find/change if it moves. -->
+    <string name="camera_rtsp_url" translatable="false">rtsp://192.168.144.25:8554/main.264</string>
+    <string name="camera_connecting">Connecting to camera…</string>
+    <string name="camera_unavailable">Camera unavailable — retrying…</string>
+    <string name="camera_waiting_network">Waiting for radio network…</string>
+</resources>

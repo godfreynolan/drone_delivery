@@ -1,0 +1,9 @@
+bike
+car
+driveway
+person
+road
+roof
+sidewalk
+yard
+

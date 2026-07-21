@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="io.mavsdk.androidclient">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Query and pin the camera stream to the Ethernet/radio network (see CameraFragment). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+
+    <!-- USB serial radio (Holybro SiK) for the on-device mavsdk_server transport. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="true" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:resizeableActivity="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MapsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            Runs in its own :camera process so CameraFragment's process-wide network pin
+            (ConnectivityManager.bindProcessToNetwork, needed to route media3's internal RTP UDP
+            socket onto the pMDDL/Ethernet radio link) is confined to the video stack and can
+            NOT divert the flight-control link. MAVLink (MavsdkConnection: USB-serial radio +
+            loopback on-device mavsdk_server) lives only in the main process, so gimbal commands
+            and telemetry keep working while the camera streams. See CameraFragment for why a
+            per-socket bind isn't possible (media3 exposes no hook for the RTP UDP socket).
+        -->
+        <activity
+            android:name=".CameraActivity"
+            android:exported="false"
+            android:process=":camera"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".GimbalActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
